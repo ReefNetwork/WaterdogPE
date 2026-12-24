@@ -157,19 +157,10 @@ public class ProtocolCodecs {
     public static BedrockCodec buildCodec(BedrockCodec baseCodec) {
         BedrockCodec.Builder builder = baseCodec.toBuilder();
         DEFAULT_UPDATER.updateCodec(builder, baseCodec);
-        // 1.26.70/71 clients changed PlayerAuthInput layout; keep it raw (do not decode)
-        builder.deregisterPacket(org.cloudburstmc.protocol.bedrock.packet.PlayerAuthInputPacket.class);
 
         for (ProtocolCodecUpdater updater : UPDATERS) {
             if (baseCodec.getProtocolVersion() >= updater.getRequiredVersion()) {
-                try {
-                    updater.updateCodec(builder, baseCodec);
-                } catch (IllegalArgumentException e) {
-                    // myu: plugins register packets that the proxy already retains; keep the
-                    // protocol-lib definition instead of aborting the whole codec build.
-                    System.err.println("[Waterdog] ignored duplicate packet registration from "
-                            + updater.getClass().getName() + ": " + e.getMessage());
-                }
+                updater.updateCodec(builder, baseCodec);
             }
         }
         return builder.build();
