@@ -137,7 +137,6 @@ public class ProtocolCodecs {
         HANDLED_PACKETS.add(ClientboundStonecutterSetRecipePacket.class);
         HANDLED_PACKETS.add(SetPassengerOfBlockPacket.class);
         HANDLED_PACKETS.add(PlaySoundPacket.class);
-        HANDLED_PACKETS.add(ModalFormResponsePacket.class); // myu: decode form responses instead of raw passthrough
     }
 
     private static final List<ProtocolCodecUpdater> UPDATERS = new ObjectArrayList<>();
