@@ -111,7 +111,8 @@ public class ProtocolCodecs {
         HANDLED_PACKETS.add(RequestNetworkSettingsPacket.class);
         HANDLED_PACKETS.add(UpdatePlayerGameTypePacket.class);
         HANDLED_PACKETS.add(SubClientLoginPacket.class);
-        HANDLED_PACKETS.add(LevelChunkPacket.class);
+        // myu: raw passthrough (do not re-encode chunks; fake block registry corrupted palettes)
+        // HANDLED_PACKETS.add(LevelChunkPacket.class);
         HANDLED_PACKETS.add(ClientCheatAbilityPacket.class);
         HANDLED_PACKETS.add(ToastRequestPacket.class);
         HANDLED_PACKETS.add(MovementEffectPacket.class);
@@ -129,14 +130,17 @@ public class ProtocolCodecs {
         HANDLED_PACKETS.add(ContainerOpenPacket.class);
         HANDLED_PACKETS.add(ContainerClosePacket.class);
         HANDLED_PACKETS.add(SetTimePacket.class);
-        HANDLED_PACKETS.add(SubChunkRequestPacket.class);
-        HANDLED_PACKETS.add(SubChunkPacket.class);
+        // myu: raw passthrough (do not re-encode chunks; fake block registry corrupted palettes)
+        // HANDLED_PACKETS.add(SubChunkRequestPacket.class);
+        // myu: raw passthrough (do not re-encode chunks; fake block registry corrupted palettes)
+        // HANDLED_PACKETS.add(SubChunkPacket.class);
         HANDLED_PACKETS.add(ChunkRadiusUpdatedPacket.class);
         HANDLED_PACKETS.add(DebugDrawerPacket.class);
         HANDLED_PACKETS.add(ServerStoreInfoPacket.class);
         HANDLED_PACKETS.add(ClientboundStonecutterSetRecipePacket.class);
         HANDLED_PACKETS.add(SetPassengerOfBlockPacket.class);
         HANDLED_PACKETS.add(PlaySoundPacket.class);
+        HANDLED_PACKETS.add(ModalFormResponsePacket.class); // myu: decode form responses instead of raw passthrough
     }
 
     private static final List<ProtocolCodecUpdater> UPDATERS = new ObjectArrayList<>();
@@ -156,10 +160,19 @@ public class ProtocolCodecs {
     public static BedrockCodec buildCodec(BedrockCodec baseCodec) {
         BedrockCodec.Builder builder = baseCodec.toBuilder();
         DEFAULT_UPDATER.updateCodec(builder, baseCodec);
+        // 1.26.70/71 clients changed PlayerAuthInput layout; keep it raw (do not decode)
+        builder.deregisterPacket(org.cloudburstmc.protocol.bedrock.packet.PlayerAuthInputPacket.class);
 
         for (ProtocolCodecUpdater updater : UPDATERS) {
             if (baseCodec.getProtocolVersion() >= updater.getRequiredVersion()) {
-                updater.updateCodec(builder, baseCodec);
+                try {
+                    updater.updateCodec(builder, baseCodec);
+                } catch (IllegalArgumentException e) {
+                    // myu: plugins register packets that the proxy already retains; keep the
+                    // protocol-lib definition instead of aborting the whole codec build.
+                    System.err.println("[Waterdog] ignored duplicate packet registration from "
+                            + updater.getClass().getName() + ": " + e.getMessage());
+                }
             }
         }
         return builder.build();

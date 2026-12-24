@@ -212,7 +212,18 @@ public enum ProtocolVersion {
     }
 
     public BedrockCodec getCodec() {
-        return this.bedrockCodec == null ? this.defaultCodec : this.bedrockCodec;
+        // myu: apply ProtocolCodecs retention (raw passthrough for unhandled packets like PlayerAuthInput)
+        BedrockCodec codec = this.bedrockCodec;
+        if (codec == null) {
+            synchronized (this) {
+                codec = this.bedrockCodec;
+                if (codec == null) {
+                    codec = dev.waterdog.waterdogpe.network.protocol.ProtocolCodecs.buildCodec(this.defaultCodec);
+                    this.bedrockCodec = codec;
+                }
+            }
+        }
+        return codec;
     }
 
     public String getMinecraftVersion() {

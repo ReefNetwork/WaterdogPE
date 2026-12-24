@@ -144,7 +144,17 @@ public class InitialHandler extends AbstractDownstreamHandler {
                 .getPeer()
                 .getCodecHelper();
         // Setup block and item registries
-        codecHelper.setBlockDefinitions(FakeDefinitionRegistry.createBlockRegistry());
+        // myu: use the downstream server's real block palette so re-encoded chunks keep names/states
+        java.util.List<org.cloudburstmc.protocol.bedrock.data.BlockPropertyData> blockPalette = packet.getBlockProperties();
+        codecHelper.setBlockDefinitions(new FakeDefinitionRegistry<>(rid -> {
+            if (rid >= 0 && rid < blockPalette.size()) {
+                org.cloudburstmc.protocol.bedrock.data.BlockPropertyData data = blockPalette.get(rid);
+                return new org.cloudburstmc.protocol.bedrock.data.definitions.SimpleBlockDefinition(
+                        data.getName(), rid, data.getProperties());
+            }
+            return new org.cloudburstmc.protocol.bedrock.data.definitions.SimpleBlockDefinition(
+                    "unknown", rid, org.cloudburstmc.nbt.NbtMap.EMPTY);
+        }));
         // Setup item registry. After 1.21.60 these are sent with ItemComponentPacket instead.
         if (this.player.getProtocol().isBeforeOrEqual(ProtocolVersion.MINECRAFT_PE_1_21_50)) {
             setItemDefinitions(packet.getItemDefinitions());
