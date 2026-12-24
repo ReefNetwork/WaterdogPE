@@ -111,8 +111,7 @@ public class ProtocolCodecs {
         HANDLED_PACKETS.add(RequestNetworkSettingsPacket.class);
         HANDLED_PACKETS.add(UpdatePlayerGameTypePacket.class);
         HANDLED_PACKETS.add(SubClientLoginPacket.class);
-        // myu: raw passthrough (do not re-encode chunks; fake block registry corrupted palettes)
-        // HANDLED_PACKETS.add(LevelChunkPacket.class);
+        HANDLED_PACKETS.add(LevelChunkPacket.class);
         HANDLED_PACKETS.add(ClientCheatAbilityPacket.class);
         HANDLED_PACKETS.add(ToastRequestPacket.class);
         HANDLED_PACKETS.add(MovementEffectPacket.class);
@@ -130,10 +129,8 @@ public class ProtocolCodecs {
         HANDLED_PACKETS.add(ContainerOpenPacket.class);
         HANDLED_PACKETS.add(ContainerClosePacket.class);
         HANDLED_PACKETS.add(SetTimePacket.class);
-        // myu: raw passthrough (do not re-encode chunks; fake block registry corrupted palettes)
-        // HANDLED_PACKETS.add(SubChunkRequestPacket.class);
-        // myu: raw passthrough (do not re-encode chunks; fake block registry corrupted palettes)
-        // HANDLED_PACKETS.add(SubChunkPacket.class);
+        HANDLED_PACKETS.add(SubChunkRequestPacket.class);
+        HANDLED_PACKETS.add(SubChunkPacket.class);
         HANDLED_PACKETS.add(ChunkRadiusUpdatedPacket.class);
         HANDLED_PACKETS.add(DebugDrawerPacket.class);
         HANDLED_PACKETS.add(ServerStoreInfoPacket.class);
